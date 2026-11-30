@@ -29,6 +29,7 @@ class MountOptions(TypedDict):
     create: NotRequired[bool]
     tmpfs_size: NotRequired[Optional[Union[int, str]]]
     house_mapper: NotRequired[Optional[HouseMapper]]
+    resolve_src_realpath: NotRequired[bool]
 
 
 class ResolvedMountOptions(TypedDict):
@@ -38,6 +39,7 @@ class ResolvedMountOptions(TypedDict):
     create: bool
     tmpfs_size: Optional[Union[int, str]]
     house_mapper: Optional[HouseMapper]
+    resolve_src_realpath: bool
 
 
 class ResolvedConfig(TypedDict):
@@ -122,6 +124,7 @@ _DEFAULT_RESOLVED_OPTIONS: ResolvedMountOptions = {
     'create': False,
     'tmpfs_size': None,
     'house_mapper': None,
+    'resolve_src_realpath': True,
 }
 
 _DEFAULT_CONFIG: ResolvedConfig = {
@@ -327,11 +330,12 @@ class API:
                     f'must_exist, but the source path does not exist.'
                 )
             src_path = apply_house_mapper(options['house_mapper'], src_path)
+            resolved_src_path = os.path.realpath(src_path) if options['resolve_src_realpath'] else src_path
             volume_list.append(BindMountSpec(
                 type='bind',
                 # Use abspath for source to be safe: relative paths mentioned in mounts.yml
                 # is relative to itself, not to where our mounthouse main.py is called from.
-                source=os.path.abspath(src_path).replace('$', '$$'),
+                source=os.path.abspath(resolved_src_path).replace('$', '$$'),
                 target=dst_path.replace('$', '$$'),
                 read_only=options['read_only'],
                 bind={'create_host_path': options['create']},

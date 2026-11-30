@@ -9,9 +9,9 @@ import sys
 DSL_FOLDER = os.path.join(os.path.dirname(__file__), '..')
 TARGET_FILE_PATH = os.path.join(os.path.dirname(__file__), '..', 'dist', 'mounts.yml')
 
-from api import API
+from api import API, ComposeData
 
-def finish_data(data):
+def finish_data(data: ComposeData):
     os.makedirs(os.path.dirname(TARGET_FILE_PATH), exist_ok=True)
     with open(TARGET_FILE_PATH, 'w', encoding='utf-8') as fp:
         # JSON is safe subset of YAML at least with our no-number and unique keys use case.
