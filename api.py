@@ -134,6 +134,9 @@ _DEFAULT_CONFIG: ResolvedConfig = {
     'options': _DEFAULT_RESOLVED_OPTIONS,
 }
 
+REDACTED_DIR = os.path.join(os.path.dirname(__file__), 'redacted')
+REDACTED_FILE = os.path.join(REDACTED_DIR, 'REDACTED')
+
 
 class API:
     def __init__(self) -> None:
@@ -293,6 +296,14 @@ class API:
     def ro_tmpfs(self, /, **kwargs: Unpack[TmpfsKwargs]) -> None:
         with self.config(**kwargs):
             with self.ro(): self.tmpfs()
+    def redact_file(self, /, **kwargs: Unpack[TmpfsKwargs]) -> None:
+        with self.config(**kwargs):
+            with self.config(src=REDACTED_FILE):
+                with self.ro(): self.__add('bind')
+    def redact_dir(self, /, **kwargs: Unpack[TmpfsKwargs]) -> None:
+        with self.config(**kwargs):
+            with self.config(src=REDACTED_DIR):
+                with self.ro(): self.__add('bind')
 
     def __add(self, kind: Literal['bind', 'tmpfs']) -> None:
         def apply_house_mapper(
